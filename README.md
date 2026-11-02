@@ -2,7 +2,7 @@
 
 Author: Asmin Metin
 
-My partner's name: Gulnisa Kocu, [portfolio link](https://github.com/gulnisakocu-rgb/iot-portfolio-template)
+My partner's name: Gulnisa Kocu, [\[portfolio link\] (https://github.com/gulnisakocu-rgb/Portfolio) ] 
 
 In my team for the final project, I also had the following members:
 - <replace these pointy brackets with their full name>, [portfolio link](https://github.com/partner/iot-portfolio)
