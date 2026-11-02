@@ -1,3 +1,5 @@
+# Module 02 — Database Schema Audit and Data Contracts
+
 # Learning Goals
 
 This module gives you the opportunity to explore conceptual data modeling and requirements analysis and achieve competency in reading, critiquing, and formalizing a data model.
@@ -10,85 +12,81 @@ Distinguish an entity relationship from an attribute, and a surrogate key from a
 Express a schema as a code-first data contract (Pydantic / SQLAlchemy) that an application can enforce.
 Write the requirements the schema forgot: the business rules nobody encoded.
 
-# Module 02 — Database Schema Audit and Data Contracts
-
 In this module, I worked with a legacy maintenance database for a machine shop. My goal was to understand how the existing tables were connected, identify data-quality problems, and design a better structure to prevent these problems in the future.
 
 The main lesson was that a database can contain data that looks usable but is not reliable because important rules are missing.
+
+## Introduction
+
+In this module, I worked with a legacy maintenance database for a machine shop. My goal was to understand how the existing tables were connected, identify data-quality problems, and examine weaknesses in the database structure.
+
+The main lesson I learned was that a database can contain data that looks usable but is not necessarily reliable because important rules and relationships are missing.
 
 ## Quick Navigation
 
 | Task | What I did | Main evidence |
 |---|---|---|
-| 1. Inspect the database | Examined the legacy tables and their contents | [legacy.db](legacy.db), [legacy_schema.sql](legacy_schema.sql) |
-| 2. Audit the schema | Identified entities, intended keys and relationships | [er-audit.md](er-audit.md) |
-| 3. Check data integrity | Used SQL queries to find inconsistent and duplicate data | [integrity-defects.md](integrity-defects.md) |
-| 4. Design a better schema | Created application-level validation and database constraints | [contract.py](contract.py), [contract-ddl.sql](contract-ddl.sql) |
-| 5. Document the solution | Explained the rules and limitations of the new design | [contract-notes.md](contract-notes.md) |
+| 1. Inspect the database | Examined the legacy tables and their contents | [Setup SQL](setup_legacy.sql) |
+| 2. Audit the schema | Identified entities, intended keys, and relationships | [ER audit](er-audit.md) |
+| 3. Check data integrity | Used SQL queries to find inconsistent and duplicate data | [Defect queries](defects.sql) · [Task B proof](task-b-proof.sql) · [Outputs](outputs/) |
 
 ## Task 1 — Inspect the Legacy Database
 
-I examined the `machine`, `part` and `maint_job` tables in `legacy.db`.
+I examined the `machine`, `part`, and `maint_job` tables in the legacy database.
 
-The tables contained information about machines, spare parts and maintenance jobs. However, the schema had almost no declared primary keys or foreign keys, so many relationships depended on text values matching.
+The tables contained information about machines, spare parts, and maintenance jobs. However, the schema had almost no declared primary keys or foreign keys, so many relationships depended on text values matching between tables.
 
 **What I learned:** Having related information in different tables does not automatically mean that the database correctly enforces their relationships.
 
-Evidence: [legacy.db](legacy.db) · [legacy_schema.sql](legacy_schema.sql)
+Evidence: [Setup SQL](setup_legacy.sql)
 
-## Task 2 — ER Audit and Cardinalities
+## Task 2 — ER Audit and Relationships
 
 I reconstructed the intended entities and relationships and checked them against the sample data.
 
 The main relationships were:
 
 - One machine can have multiple maintenance jobs.
-- One technician can perform multiple jobs.
+- One technician can perform multiple maintenance jobs.
 - One maintenance job can use multiple parts, and one part can be used in multiple jobs.
 
 The last relationship is many-to-many and should be represented using a separate junction table.
 
-Evidence: [er-audit.md](er-audit.md)
+I also identified that technician information was stored directly in the maintenance job records instead of being represented by a separate entity.
+
+**What I learned:** An ER model helps make hidden relationships and missing database structures easier to understand.
+
+Evidence: [ER audit](er-audit.md)
 
 ## Task 3 — Data Integrity Problems
 
-I used SQL queries to identify problems in the existing data.
+I used SQL queries to identify problems in the existing data rather than relying only on assumptions about the schema.
 
 | Problem | Finding |
 |---|---|
-| Missing machine reference | Maintenance job 3 refers to `cnc-05`, which is not in the machine table. |
+| Missing machine reference | Maintenance job 3 refers to `cnc-05`, which does not exist in the machine table. |
 | Duplicate part number | `P-1003` occurs twice. |
-| Incorrect data type | Part prices are stored as text. |
+| Incorrect data type | Part prices are stored as text instead of a numeric type. |
 | Invalid date value | The machine `RANDOM-NAME` has `unknown` as its installation date. |
 | Poor relationship structure | `parts_used` stores multiple part numbers in one cell. |
 
-These problems can lead to missing join results, duplicate records and incorrect calculations.
+These problems can lead to missing join results, duplicate records, and incorrect calculations.
 
-Evidence: [integrity-defects.md](integrity-defects.md)
+**What I learned:** SQL queries can reveal problems that are not obvious from simply looking at the table structure. It is important to prove data-integrity problems with queries rather than relying on assumptions.
 
-## Task 4 — Improved Schema and Data Contracts
-
-I used Pydantic to validate application data and SQLAlchemy to define the database structure.
-
-The improved design includes primary keys, foreign keys, required fields, a unique constraint for machine serial numbers, and a `job_part` junction table.
-
-This makes the structure more reliable and represents the relationships more clearly.
-
-Evidence: [contract.py](contract.py) · [contract-ddl.sql](contract-ddl.sql) · [contract-notes.md](contract-notes.md)
-
-**Important limitation:** The generated schema describes the improved design; it does not automatically clean or migrate the original `legacy.db`. Existing invalid data must be handled before migration. SQLite foreign-key enforcement must also be enabled on each connection.
+Evidence: [Defect queries](defects.sql) · [Task B proof](task-b-proof.sql) · [Query outputs](outputs/)
 
 ## Main Takeaways
 
 - Primary keys identify records uniquely.
 - Foreign keys help prevent references to records that do not exist.
 - A junction table is the proper way to represent a many-to-many relationship.
-- Data types and constraints matter because they affect the reliability of queries and calculations.
-- Application validation and database constraints serve different purposes and can work together.
+- Correct data types and constraints improve the reliability of queries and calculations.
+- SQL queries help identify actual problems in a database instead of relying only on its structure.
 
 ## Final Reflection
 
-This module helped me understand why it is important to check both the data and the schema. SQL queries helped me discover the actual problems, while the improved design showed how those problems could be prevented in a better database structure.
+This module helped me understand why it is important to examine both the data and the database structure. By using SQL queries, I could identify actual integrity problems instead of just assuming that the schema was correct. I also learned how missing constraints and poorly structured relationships can affect the reliability of a database.
 
 ## Reflection 2
 [Reflection 2](/Reflections/ref02.md)

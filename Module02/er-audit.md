@@ -3,6 +3,8 @@
 **Attributes:** 1.machine_name, serial_no, site, installed, 2.part_no, description, unit_price, 3.job_id, machine_name, technician, done_on, parts_used, 4.technician_name (stored in maint_job.technician)
 **Intended primary keys:** 1.machine_name (inferred from maint_job.machine_name), 2.part_no (natural key), 3.job_id, 4.technician_id (would need to be added)
 # 2.ER Diagram: ![Reconstructed ER Diagram](MAINTENANCE_JOB_PART.png)
+
+
 # 3.Cardinalities checked against the sample data: 
 **Parts used per job:**
 
@@ -53,11 +55,6 @@ FROM maint_job AS j
 LEFT JOIN machine AS m ON m.machine_name = j.machine_name
 WHERE m.machine_name IS NULL;
 
-SELECT j.job_id, j.machine_name
-FROM maint_job AS j
-LEFT JOIN machine AS m ON m.machine_name = j.machine_name
-WHERE m.machine_name IS NULL;
-
 Result: job 3 refers to cnc-05. Therefore the intended one-to-many Machine–MaintenanceJob relationship is only implied by matching text and is not enforced by a foreign key.
 
 **Jobs per technician:**
@@ -95,25 +92,43 @@ Result: P-1003 occurs twice. There are 4 part rows but only 3 distinct part_no v
 ## Integrity defects (proved)
 Full output: [task2-defects.txt](outputs/task2-defects.txt)
 
-| # | Defect | What the query showed | What breaks in production |
+| No. | Defect | What the query showed | Production impact |
 |---|---|---|---|
-| 1 | orphan maintenance job | | |
-| 2 | duplicate natural key in part | | |
-| 3 | price stored as text | | |
-| 4 | install date not a date | | |
-| 5 | comma list in parts_used | | |
+| 1 | Orphan maintenance job | Job 3 refers to `cnc-05`, which does not exist in the machine table. | Maintenance history cannot be connected to a known machine. |
+| 2 | Duplicate part number | `P-1003` appears twice in the part table. | Joins can return duplicate rows and incorrect totals. |
+| 3 | Price stored as text | Text comparison gives different results from numeric comparison. | Price filters and cost calculations can be incorrect. |
+| 4 | Invalid installation date | Machine `RANDOM-NAME` has `unknown` as its installation date. | Machine age and warranty reports cannot use this value reliably. |
+| 5 | Comma-separated parts | Job 1 stores `P-1001,P-1002` in one cell. | Individual parts cannot be joined and validated correctly. |
 
 
 # Task 3
 
 ## Contract: which line fixes which defect
-| Defect (Task 2) | Line in contract.py that fixes it | Enforced by (Pydantic / database) |
-|---|---|---|
-| 1 orphan job | | |
-| 2 duplicate part_no | | |
-| 3 price as text | | |
-| 4 date as text | | |
-| 5 comma list | | |
+| No. | Defect | Solution in contract.py | Enforced by |
+|---|---|---|---|
+| 1 | Orphan maintenance job | `ForeignKey("machine.machine_id")` | Database |
+| 2 | Duplicate part number | `Column("part_no", String, primary_key=True)` | Database |
+| 3 | Price stored as text | `Column("unit_price", Numeric(9, 2), nullable=False)` | Database schema |
+| 4 | Invalid installation date | `installed: date` and `Column("installed", Date, nullable=False)` | Pydantic and database schema |
+| 5 | Comma-separated parts | `part_nos: list[str]` and the separate `job_part` table | Pydantic and database structure |
+
 
 ## Model vs. database constraints
-<which rule you keep in the model, which in the database, and why>
+| Rule | Pydantic (Application Model) | Database (SQLAlchemy) | Why? |
+|---|---|---|---|
+| Machine ID | Checks that the ID is at least 1. | Primary key identifies each machine. | Prevents invalid IDs and duplicate records. |
+| Serial number | Checks the length and `SN-` prefix. | UNIQUE constraint prevents duplicate serial numbers. | Validates the format and uniqueness. |
+| Dates | Checks that dates are valid. | DATE columns store the date values. | Prevents invalid date input and defines the correct data type. |
+| Machine reference | Does not check whether the machine exists. | Foreign key connects jobs to machines. | Prevents references to missing machines. |
+| Parts used | Represents parts as a list. | `job_part` stores each job-part relationship in a separate row. | Avoids storing multiple values in one cell. |
+| Part number | No separate validation required here. | Primary key ensures each part number is unique. | Prevents duplicate part records. |
+| Unit price | No additional price validator in this version. | NUMERIC(9, 2) defines the intended numeric type. | Stores prices as numeric values instead of text. |
+
+
+## Why Use Both?
+
+Pydantic validates data before it reaches the database and helps catch mistakes early. SQLAlchemy defines database constraints that protect the stored data.
+
+I use both because application validation provides understandable error messages, while database constraints help maintain data integrity even when data is inserted by another application or script.
+
+One limitation is that SQLite foreign-key enforcement must be enabled on each connection. Also, the improved schema does not automatically clean or migrate the original legacy database.

@@ -1,102 +1,97 @@
-# Module 03 — SQL Query Plans, Indexes and Security
+# Module 03 — Database Performance and Query Optimization
 
 # Learning Goals
 
-This module gives you the opportunity to explore complex querying and query optimization and achieve competency in writing, profiling, and securing SQL.
+This module focused on understanding database performance, analyzing SQL queries, and learning how to improve query execution and database security.
 
-By the end of this module, you can:
+By the end of this module, learn how to:
 
-Build complex DQL queries: joins, aggregation with GROUP BY/HAVING, subqueries, and window functions.
-Read EXPLAIN QUERY PLAN as primary evidence: say what the engine will do for a given query, tell a SCAN from a SEARCH, and a table lookup from a covering index.
-Benchmark the effect of an index and explain when the planner ignores one.
-Generate a query with an LLM, then verify it: correctness, performance, and edge cases.
-Prevent SQL injection with bound parameters and demonstrate why string concatenation is exploitable.
+- Read and understand SQLite query execution plans.
+- Identify the difference between a table scan and an index search.
+- Measure query performance using repeatable benchmarks.
+- Understand how indexes affect query execution and performance.
+- Recognize SQL injection vulnerabilities and prevent them using parameterized queries.
+- Translate SQL queries into relational algebra.
 
-## Overview
+## Introduction
 
-In this module, I worked on understanding how SQL queries are represented, executed and improved. I used relational algebra, SQLite query plans, index benchmarks and a SQL injection demonstration.
+In this module, I worked with a warehouse database containing customer, order, product, and order-line information. My goal was to understand how SQL queries are executed, investigate database performance, and learn how to write safer and more efficient queries.
 
-My main goal was to verify the behaviour of queries rather than relying only on what an AI model suggested.
+The main lesson I learned was that a query can return the correct result but still be inefficient or insecure. Understanding how the database executes a query is just as important as writing the query itself.
 
 ## Quick Navigation
 
 | Task | What I did | Main evidence |
 |---|---|---|
-| 1. SQL and query plans | Examined SQL behaviour and execution plans | [sql-notes.md](sql-notes.md) |
-| 2. Index benchmark | Measured query execution times before and after adding indexes | [bench.py](bench.py), [warehouse.db](warehouse.db) |
-| 3. SQL injection drill | Demonstrated unsafe SQL construction and fixed it with bound parameters | [injection_demo.py](injection_demo.py) |
-| 4. Relational algebra | Translated a SQL query into relational algebra and checked that both describe the same operations | [sql-notes.md](sql-notes.md) |
+| 1. Explore SQL queries | Examined SQL statements and database query behavior | [SQL notes](sql-notes.md) · [Safari SQL](safari.sql) |
+| 2. Benchmark indexes | Compared query performance and execution plans before and after adding indexes | [Benchmark script](bench.py) · [Outputs](outputs/) |
+| 3. Investigate SQL injection | Demonstrated an SQL injection vulnerability and tested parameterized queries as a solution | [Injection demo](injection_demo.py) |
+| 4. Relational algebra | Translated a dashboard SQL query into relational algebra operations | [SQL notes](sql-notes.md) |
 
-The files above are intended to be kept in the `Module03` folder. Make sure `injection_demo.py` is present there before publishing the portfolio.
+## Task 1 — Explore SQL Queries and Execution Plans
 
-## Task 1 — SQL and Relational Algebra
+I worked with SQL queries on the warehouse database and examined how SQLite processes them.
 
-I connected SQL statements with their relational algebra operations.
+I learned how to use `EXPLAIN QUERY PLAN` to understand whether SQLite performs a full table scan or uses an index to find records.
 
-- Selection (`σ`) filters rows.
-- Projection (`π`) selects columns.
-- Join (`⋈`) combines related tables.
-- Grouping and aggregation (`γ`) calculate values such as counts and sums.
+**What I learned:** A query's execution plan helps explain how the database retrieves and processes data.
 
-I checked that the conditions, joins and output columns in the SQL query matched the corresponding algebra operations.
+Evidence: [SQL notes](sql-notes.md) · [Safari SQL](safari.sql)
 
-Evidence: [sql-notes.md](sql-notes.md)
+## Task 2 — Index Benchmarking
 
-## Task 2 — Query Plans and Index Benchmarking
+I investigated whether adding indexes could improve query performance.
 
-I used `EXPLAIN QUERY PLAN` to see how SQLite executed queries and `bench.py` to measure execution time.
+I used Python to run benchmarks, compare execution times, and examine query plans before and after adding indexes.
 
-The benchmark used one warm-up and five timed runs per stage, reporting the median.
+One important result was that the date index significantly improved the single-day lookup:
 
-### Measured Results
+- Before the index: approximately 2.011 ms.
+- After the date index: approximately 0.092 ms.
 
-| Query and stage | Median time |
-|---|---:|
-| Dashboard — baseline | 79.516 ms |
-| Dashboard — after adding the date index | 79.041 ms |
-| Dashboard — after adding the order-line index | 259.785 ms |
-| Dashboard — after adding all three indexes | 255.581 ms |
-| Single-day lookup — baseline | 2.011 ms |
-| Single-day lookup — with the date index | 0.092 ms |
+However, the dashboard query did not improve significantly with the date index alone. Additional indexes also showed that more indexes do not automatically mean better performance.
 
-The date index greatly improved the single-day lookup, but barely changed the dashboard query. The dashboard became slower after the order-line index was added to the existing date index.
+**What I learned:** Indexes should be tested with actual queries and measurements. Their usefulness depends on the query and the database structure.
 
-The query plan also showed that the product index was used for a direct lookup by `product_id`, although it was not used in the dashboard plan.
+Evidence: [Benchmark script](bench.py) · [Benchmark outputs](outputs/)
 
-**Important limitation:** The benchmark results are cumulative because indexes were added successively. They do not isolate the individual effect of every index. Independent tests on fresh baseline copies would be needed to measure each index separately.
+## Task 3 — SQL Injection and Parameterized Queries
 
-Evidence: [bench.py](bench.py) · [sql-notes.md](sql-notes.md)
+I investigated how SQL injection can happen when user input is directly inserted into an SQL statement.
 
-## Task 3 — SQL Injection Drill
+In my Python demonstration, I tested normal input, a name containing an apostrophe (`O'Brien`), and an SQL injection payload.
 
-I demonstrated what happens when user input is inserted directly into an SQL query.
+I compared the vulnerable query, which uses string formatting, with a safer query using a parameterized statement and a `?` placeholder.
 
-The vulnerable query uses an f-string. An apostrophe in a name such as `O'Brien` can break the SQL statement. The payload `' OR '1'='1` can also change the meaning of the query.
+The demonstration showed that parameterized queries treat user input as data instead of executable SQL.
 
-I then used a bound parameter (`?`) to separate the SQL statement from the supplied value. This allows the apostrophe to be handled as part of the name and prevents the payload from being interpreted as SQL code.
+**What I learned:** User input should not be directly combined with SQL statements. Bound parameters are a safer way to pass values to a query.
 
-Evidence: [injection_demo.py](injection_demo.py)
+Evidence: [SQL injection demonstration](injection_demo.py)
 
-## Task 4 — One Query, from Algebra to Plan
+## Task 4 — Relational Algebra
 
-I represented a SQL query using relational algebra and explained how its operations correspond to the SQL clauses.
+I translated the dashboard SQL query into relational algebra to understand the operations behind the query.
 
-I also interpreted query plans using terms such as `SCAN`, `SEARCH` and temporary B-trees. This helped me understand the difference between the logical operations of a query and the execution strategy chosen by SQLite.
+The process involved joining the customer, orders, order-line, and product tables, applying a date filter, grouping the results, calculating distinct customers and total revenue, and sorting the final output.
 
-Evidence: [sql-notes.md](sql-notes.md)
+**What I learned:** Relational algebra helps explain the logical steps behind an SQL query, including joins, selections, projections, grouping, and sorting.
+
+Evidence: [SQL notes](sql-notes.md)
 
 ## Main Takeaways
 
-- A query can be logically correct but still have a slow execution plan.
-- An index is not guaranteed to improve every query.
-- `EXPLAIN QUERY PLAN` helps explain how SQLite accesses data.
-- A measured result is more useful than assuming an index is beneficial.
-- Bound parameters are safer than manually building SQL strings with user input.
-- AI-generated SQL should be executed and verified before being accepted.
+- `EXPLAIN QUERY PLAN` helps understand how SQLite executes a query.
+- Indexes can improve performance, but their effects should be measured.
+- A full table scan is not always a problem; it depends on the query and database size.
+- Parameterized queries help protect applications against SQL injection.
+- Relational algebra provides a logical way to understand SQL operations.
+- Correctness, performance, and security are all important when working with databases.
 
 ## Final Reflection
 
-This module helped me connect SQL theory with practical testing. The most important lesson was that I need to check both correctness and performance. I also learned that a safe query should keep user input separate from SQL syntax.
+This module helped me understand that writing SQL is not only about getting the correct result. It is also important to understand how the database executes queries and how performance can be measured. Benchmarking helped me see the actual effect of indexes, while the SQL injection demonstration showed why safe query construction matters. I also found relational algebra useful for understanding the logical structure of more complex SQL queries.
 
+## Reflection 3
 
 [Reflection3](../Reflections/ref03.md)

@@ -1,6 +1,6 @@
 # Module 01 — Introduction to Databases and SQL
 
-> Learning Goals
+## Learning Goals
 
 By the end of this module, you can:
 
@@ -27,11 +27,13 @@ The main lesson I took from this module was that a query can run successfully bu
 
 | Task | What I worked on | Evidence |
 |---|---|---|
-| 1. Portfolio and tools | Set up my database portfolio and development environment | [Root README](../README.md) · [pyproject.toml](../pyproject.toml) |
-| 2. Explore a database | Worked with a sample SQLite database | [tour.db](tour.db) |
-| 3. Query machine telemetry | Worked with readings from different machines | [telemetry.db](telemetry.db) |
-| 4. SQL queries | Used SQL to summarise readings and investigate machine data | [Task 7 SQL](task7-llm.sql) |
-| 5. LLM-assisted SQL profiling | Tested an AI-generated query, checked its execution plan, and compared different filters | [Query output](outputs/task7-run.txt) · [Query plan](outputs/task7-plan.txt) |
+| Task 1 – Portfolio setup | Created my GitHub portfolio and organised the project. | [Root README](../README.md) · [Project configuration](../pyproject.toml) |
+| Task 2 – Git and Markdown | Worked with commits, Markdown, portfolio links and pod collaboration. | [Main portfolio](../README.md) |
+| Task 3 – Toolchain with uv | Set up Python, SQLite and the required database tools. | [pyproject.toml](../pyproject.toml) · [uv.lock](../uv.lock) · [Verification output](uv-check.txt) |
+| Task 4 – SQLite shell | Practised SQLite dot-commands and database export. | My favourite command: `.dump` |
+| Task 5 – SQL Island | Practised SQL through an interactive game. | [Answers](sql-island.md) · [Screenshot 1](pictures/sql_island_1.png) · [Screenshot 2](pictures/sql_island_2.png) |
+| Task 6 – Telemetry data | Explored machine readings using SQLite and Datasette. | [Datasette screenshot](pictures/datasette-table.png) · [CSV export screenshot](pictures/exported_csv.png) |
+| Task 7 – LLM-assisted SQL profiling | Generated, tested and verified an AI-generated query. | [SQL query](task7-llm.sql) · [Run results](outputs/task7-run.txt) · [Query plan](outputs/task7-plan.txt) · [AI verification](ai-verification.md) |
 
 ## Task 1 — Portfolio and Development Environment
 
@@ -41,77 +43,56 @@ The goal was to have a reproducible environment for working with Python, SQLite,
 
 Evidence: [Project configuration](../pyproject.toml)
 
-## Task 2 — Exploring SQLite Databases
 
-I explored SQLite databases and learned how tables store related information in rows and columns.
+## Task 2 — Git and Markdown Proficiency
 
-SQLite is an embedded database, which means it can run directly inside an application without requiring a separate database server. This makes it useful for local applications and smaller data-processing tasks.
+In this task, I worked on organising my portfolio and using Git to track my progress. I created commits with descriptive messages and used Markdown to connect different parts of my portfolio.
 
-Evidence: [tour.db](tour.db)
+I also worked with my pod and exchanged feedback on our tasks. Linking related work makes it easier for someone to navigate between portfolio entries.
 
-## Task 3 — Working with Machine Telemetry
+Evidence:
+- [Main portfolio README](../README.md)
+**Course materials**
+- [Course syllabus](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/syllabus.md)
+- [Course module index](https://github.com/iotempire/iotempire-teaching/blob/main/full-classes/hsbi-databases-10d/modules/00-index.md)
 
-I worked with a telemetry database containing readings from machines. The readings included timestamps, machine names, temperature, vibration and spindle load.
 
-SQL queries can be used to answer practical questions about the data, such as:
+## Task 3 — Setting Up the Development Environment
 
-- How many readings are recorded for each machine?
-- What is the highest recorded vibration for each machine?
-- How many readings exceed a chosen vibration threshold?
+I used `uv` to set up a reproducible Python environment for the database course.
 
-These exercises helped me understand how SQL can turn raw readings into information that is easier to analyse.
+I installed and checked the required tools, including SQLite, DuckDB and Datasette. I also learned why keeping a fixed Python version and using a lock file is useful when working on different computers.
 
-Evidence: [telemetry.db](telemetry.db)
+Evidence:
+- [pyproject.toml](../pyproject.toml)
+- [uv.lock](../uv.lock)
+- [Environment verification](uv-check.txt)
+- [uv-check.py](../uv-check.py)
 
-## Task 4 — LLM-Assisted SQL Profiling
+## Task 4 — Working with the SQLite Shell
 
-I asked an AI model to write a query that calculates the average spindle load for each machine during the evening, ordered from highest to lowest average load.
+I practised using SQLite dot-commands to explore tables, inspect schemas and export database content.
 
-The generated query was:
+My favourite command was `.dump` because it exports the database schema and data as SQL statements, which can be used to recreate the database.
 
-```sql
-SELECT
-    machine,
-    AVG(spindle_load) AS avg_overnight_load
-FROM readings
-WHERE CAST(strftime('%H', ts) AS INTEGER) >= 18
-GROUP BY machine
-ORDER BY avg_overnight_load DESC;
-```
+This helped me understand how SQLite can manage and export data directly from the command line.
 
-The query extracts the hour from the timestamp, keeps readings from 18:00 onward, groups the readings by machine, and calculates the average spindle load.
+Evidence:
+- [tour.sql](tour.sql)
+- [shell-tour.txt](shell-tour.txt)
 
-I ran the query and checked its execution plan using `EXPLAIN QUERY PLAN`.
+## Task 5 — Learning SQL with SQL Island
 
-The plan included:
+I used SQL Island to practise SQL in an interactive game.
 
-```text
-SCAN readings
-USE TEMP B-TREE FOR GROUP BY
-USE TEMP B-TREE FOR ORDER BY
-```
+I worked with commands such as `SELECT`, `WHERE`, `ORDER BY` and joins. This helped me understand how tables, rows, columns and queries work together.
 
-`SCAN readings` means SQLite reads the table entries to evaluate the filter. The temporary B-trees are used to group and sort the results.
+The exercises also gave me a chance to practise SQL before working with the larger machine telemetry dataset.
 
-Evidence: [Generated SQL](task7-llm.sql) · [Run output](outputs/task7-run.txt) · [Query plan](outputs/task7-plan.txt)
+Evidence:
+- [SQL Island answers](sql-island.md)
 
-## Task 5 — Testing the Query and Its Assumptions
-
-I checked whether the query returned the expected number of rows for the period from 18:00 until midnight.
-
-The expected number was:
-
-6 hours × 1,200 readings per hour × 2 days × 3 machines = 43,200 readings.
-
-The query returned 43,200 rows, matching the expected count.
-
-I also tested other filters to see whether they produced the correct result. For example, searching with `LIKE '%18%'` did not correctly identify readings after 18:00 because it searched for the characters `18` anywhere in the timestamp.
-
-Another test showed that comparing the hour returned by `strftime` directly with the number `18` produced the wrong result. Casting the hour to an integer fixed the comparison.
-
-Finally, I tested a longer time range, from 18:00 until 06:00. The ranking of the machines changed, showing that the meaning of "overnight" affects the result. The original query assumed that overnight ended at midnight instead of asking for clarification.
-
-### Task 6 — size and cloud cost
+## Task 6 — size and cloud cost
 
 - `telemetry.db`: 10,526,720 bytes, 172,800 rows → ~61 bytes/row
 - 86,400 rows/day → ~5.3 MB/day → ~1.9 GB/year
@@ -119,6 +100,18 @@ Finally, I tested a longer time range, from 18:00 until 06:00. The ranking of th
 Cloud cost: At about 1.9 GB per year, this dataset fits on any shop-floor PC; in the cloud, Wittkamp would pay a recurring monthly bill for a database server, backups and someone to maintain them, all for one dashboard and one weekly report, while the embedded SQLite file adds no infrastructure cost at all.
 
 http://127.0.0.1:8001/telemetry/readings?machine__exact=cnc-02&_sort_desc=vib_rms 
+
+## Task 7
+
+I asked ChatGPT to calculate the average spindle load per machine for readings after 18:00.
+
+Results and Verification:
+- The query returned **43,200 readings**, matching my expected row count.
+- `cnc-03` had the highest average spindle load.
+- I tested alternative filters and found that comparing the hour as text returned all 172,800 rows.
+- `EXPLAIN QUERY PLAN` showed `SCAN readings`, meaning SQLite scans the table to evaluate the query.
+
+Evidence: [Query output](outputs/task7-run.txt) · [Query plan](outputs/task7-plan.txt)
 
 
 ## Main Takeaways
@@ -135,10 +128,6 @@ http://127.0.0.1:8001/telemetry/readings?machine__exact=cnc-02&_sort_desc=vib_rm
 This module gave me a practical introduction to working with databases and SQL. I learned that understanding the data and checking the results are just as important as writing the query itself.
 
 The most valuable experience was testing an AI-generated query, finding problems with alternative filters, and correcting the conditions instead of accepting the original answer without verification.
-
-
-
-
 
 
 - Main takeaway:
