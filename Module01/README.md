@@ -31,7 +31,7 @@ The main lesson I took from this module was that a query can run successfully bu
 | Task 2 – Git and Markdown | Worked with commits, Markdown, portfolio links and pod collaboration. | [Main portfolio](../README.md) |
 | Task 3 – Toolchain with uv | Set up Python, SQLite and the required database tools. | [pyproject.toml](../pyproject.toml) · [uv.lock](../uv.lock) · [Verification output](uv-check.txt) |
 | Task 4 – SQLite shell | Practised SQLite dot-commands and database export. | My favourite command: `.dump` |
-| Task 5 – SQL Island | Practised SQL through an interactive game. | [Answers](sql-island.md) · [Screenshot 1](pictures/sql_island_1.png) · [Screenshot 2](pictures/sql_island_2.png) |
+| Task 5 – SQL Island | Practised SQL through an interactive game. | [Answers](sql-island.md) · [screenshot1](sql_island_1.png) · [screenshot2](sql_island_2.png) |
 | Task 6 – Telemetry data | Explored machine readings using SQLite and Datasette. | [Datasette screenshot](pictures/datasette-table.png) · [CSV export screenshot](pictures/exported_csv.png) |
 | Task 7 – LLM-assisted SQL profiling | Generated, tested and verified an AI-generated query. | [SQL query](task7-llm.sql) · [Run results](outputs/task7-run.txt) · [Query plan](outputs/task7-plan.txt) · [AI verification](ai-verification.md) |
 
