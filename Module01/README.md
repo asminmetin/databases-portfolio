@@ -99,43 +99,7 @@ Evidence:
 
 Cloud cost: At about 1.9 GB per year, this dataset fits on any shop-floor PC; in the cloud, Wittkamp would pay a recurring monthly bill for a database server, backups and someone to maintain them, all for one dashboard and one weekly report, while the embedded SQLite file adds no infrastructure cost at all.
 
-http://127.0.0.1:8001/telemetry/readings?machine__exact=cnc-02&_sort_desc=vib_rms 
-
-## Task 7
-
-I asked ChatGPT to calculate the average spindle load per machine for readings after 18:00.
-
-Results and Verification:
-- The query returned **43,200 readings**, matching my expected row count.
-- `cnc-03` had the highest average spindle load.
-- I tested alternative filters and found that comparing the hour as text returned all 172,800 rows.
-- `EXPLAIN QUERY PLAN` showed `SCAN readings`, meaning SQLite scans the table to evaluate the query.
-
-Evidence: [Query output](outputs/task7-run.txt) · [Query plan](outputs/task7-plan.txt)
-
-
-## Main Takeaways
-
-- SQLite allows applications to store and query data without a separate database server.
-- SQL can summarise raw data using filtering, grouping and aggregate functions.
-- AI-generated SQL should be tested against the real data.
-- `EXPLAIN QUERY PLAN` helps explain how SQLite accesses and processes data.
-- Expected row counts and alternative filters are useful ways to verify query correctness.
-- Clear requirements matter because words such as "overnight" can have more than one interpretation.
-
-## Final Reflection
-
-This module gave me a practical introduction to working with databases and SQL. I learned that understanding the data and checking the results are just as important as writing the query itself.
-
-The most valuable experience was testing an AI-generated query, finding problems with alternative filters, and correcting the conditions instead of accepting the original answer without verification.
-
-
-- Main takeaway:
-The most important lesson from this module was to verify SQL instead of trusting it just because it runs. I checked row counts and query plans, and tested edge cases to see whether the results matched the question. 
-
-
-## Reflection 1
-[Reflection 1](/Reflections/ref01.md)
+http://127.0.0.1:8001/telemetry/readings?machine__exact=cnc-02&_sort_desc=vib_rms
 
 
 
