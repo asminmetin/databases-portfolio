@@ -1,0 +1,5 @@
+Writer A updated machine 1 and holds the transaction.
+Writer B was blocked: database is locked
+Writer A committed successfully.
+Writer B retried successfully.
+Final parts_produced value: 2

@@ -1,0 +1,10 @@
+Run Time: real 0.000562 user 0.000000 sys 0.000000
+1
+Run Time: real 0.000034 user 0.000000 sys 0.000000
+Run Time: real 0.024657 user 0.015625 sys 0.000000
+4000
+Run Time: real 0.000108 user 0.000000 sys 0.000000
+normalized (4 tables)|4071424
+Run Time: real 0.009144 user 0.015625 sys 0.000000
+denormalized (report_jobpart)|11091968
+Run Time: real 0.017332 user 0.015625 sys 0.000000

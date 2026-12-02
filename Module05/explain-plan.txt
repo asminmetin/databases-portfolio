@@ -1,0 +1,9 @@
+QUERY PLAN
+|--SCAN jp
+|--SEARCH j USING INTEGER PRIMARY KEY (rowid=?)
+|--SEARCH m USING INDEX sqlite_autoindex_machine_1 (machine_id=?)
+|--SEARCH p USING INDEX sqlite_autoindex_part_1 (part_no=?)
+`--USE TEMP B-TREE FOR GROUP BY
+QUERY PLAN
+|--SCAN report_jobpart USING INDEX ix_report_machine
+`--USE TEMP B-TREE FOR GROUP BY

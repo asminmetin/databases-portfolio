@@ -129,10 +129,11 @@ This module helped me understand how databases can protect and manage data inste
 [Reflection 4](../Reflections/ref04.md)
 
 ## Screenshots:
+
 ![Task1-evidence](the constraints work.png)
 
 ![Task2-evidence](UPSERT and edge ingestion.png)
 
 ![Task3-evidence](Triggers and benchmark.png)
 
-![Task4-evidence](SQLite access control.png)
+![Task4](SQLite access control.png)

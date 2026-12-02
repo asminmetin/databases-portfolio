@@ -1,0 +1,77 @@
+
+"""Compare SQLite and DuckDB using interleaved query timings."""
+
+import sqlite3
+import statistics
+import time
+from pathlib import Path
+
+import duckdb
+
+RUNS = 5
+
+here = Path(__file__).parent
+sq = sqlite3.connect(here / "history.db")
+duck = duckdb.connect()
+pq = str(here / "report_history.parquet")
+
+DASHBOARD = """
+SELECT machine_id, site, technician, SUM(part_price) AS cost
+FROM {src}
+WHERE done_on >= '2026-01-01'
+GROUP BY machine_id, site, technician
+"""
+
+MONTHLY = """
+SELECT strftime(done_on, '%Y-%m') AS month, machine_id,
+       COUNT(*) AS jobs, SUM(part_price) AS cost
+FROM {src}
+GROUP BY month, machine_id
+ORDER BY month, machine_id
+"""
+
+
+def timed_ms(fn):
+    start = time.perf_counter()
+    fn()
+    return (time.perf_counter() - start) * 1000
+
+
+def spread(times):
+    return f"{min(times):.1f}-{max(times):.1f}"
+
+
+for name, sql in (("dashboard", DASHBOARD), ("monthly", MONTHLY)):
+
+    run_sqlite = lambda: sq.execute(
+        sql.format(src="report_history")
+    ).fetchall()
+
+    run_duckdb = lambda: duck.execute(
+        sql.format(src=f"read_parquet('{pq}')")
+    ).fetchall()
+
+    # Warm up both engines; do not include these timings
+    run_sqlite()
+    run_duckdb()
+
+    sqlite_times = []
+    duckdb_times = []
+
+    # Alternate engines to reduce timing bias
+    for _ in range(RUNS):
+        sqlite_times.append(timed_ms(run_sqlite))
+        duckdb_times.append(timed_ms(run_duckdb))
+
+    s = statistics.median(sqlite_times)
+    d = statistics.median(duckdb_times)
+
+    print(
+        f"{name:10s} "
+        f"sqlite {s:7.1f} ms [{spread(sqlite_times)}]   "
+        f"duckdb {d:6.1f} ms [{spread(duckdb_times)}]   "
+        f"{s / d:6.1f}x"
+    )
+
+sq.close()
+duck.close()

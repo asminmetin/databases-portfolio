@@ -5,10 +5,18 @@
 *.duckdb
 *.parquet
 .env
-_pycache_/
 
 # generated data
 telemetry.csv
 
 # OS clutter
 .DS_Store
+
+Module06b/sessions*
+
+# Python cache
+__pycache__/
+
+# Generated datasets
+Module06a/history_2m.csv
+Module06a/report_jobpart.csv

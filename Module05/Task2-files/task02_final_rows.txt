@@ -1,0 +1,5 @@
+(None, None, None, None, 'P-0004', 12.0)
+(1, 'cnc-01', 'Bielefeld', 'tech-0', 'P-0001', 6.0)
+(2, 'cnc-02', 'Gütersloh', 'tech-1', 'P-0001', 6.0)
+(2, 'cnc-02', 'Gütersloh', 'tech-1', 'P-0003', 8.5)
+(3, 'cnc-01', 'Bielefeld', 'tech-0', 'P-0003', 8.5)

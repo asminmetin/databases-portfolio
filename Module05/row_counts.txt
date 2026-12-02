@@ -1,0 +1,9 @@
+--- THE MESSY ORIGINAL TABLE ---
+flat_jobpart (200k rows): 200000
+--- THE 4 CLEAN GROUPS (3NF) ---
+machine (sites only): 50
+part (prices only): 10
+job (technicians/dates): 20000
+job_part (the connections): 200000
+--- PROOF NOTHING WAS LOST ---
+Join them back together: 200000
