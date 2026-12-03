@@ -12,7 +12,7 @@ In this module, we explored how database normalization improves data consistency
 |---|---|---|
 | Task 1 – See It | We examined the flat table, identified functional dependencies, and discussed normalization problems. | [normalization-notes.md](normalization-notes.md), [image.png](image.png) |
 | Task 2 – Break It | We demonstrated update, insertion, and deletion anomalies using SQL. | [Task2-files](Task2-files/), [task02_final_rows.txt](Task2-files/task02_final_rows.txt) |
-| Task 3 – Build It | We created a normalized database structure and checked the resulting row counts and relationships. | [build.sql](build.sql), [row_counts.txt](row_counts.txt), [normalize.db](normalize.db) |
+| Task 3 – Build It | We created a normalized database structure and checked the resulting row counts and relationships. | [build.sql](build.sql), [row_counts.txt](row_counts.txt) |
 | Task 4 – Query and Compare | We examined query execution plans and compared reporting approaches using SQL benchmarks. | [report.sql](report.sql), [benchmark.sql](benchmark.sql), [benchmark_results.txt](benchmark_results.txt), [explain-plan.txt](explain-plan.txt) |
 | Additional Evidence | We tested price-related queries and stored their results. | [price_it.sql](price_it.sql), [price_it_results.txt](price_it_results.txt), [image-1.png](image-1.png) |
 
