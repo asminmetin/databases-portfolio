@@ -2,6 +2,19 @@
 
 # Module 05 – Database Normalization and Denormalization
 
+## Learning Goals
+
+This module gives you the opportunity to explore functional dependencies and normalization and achieve competency in trading schema design against real, measured performance.
+
+By the end of this module, you can:
+
+Derive functional dependencies from a relation and identify candidate keys.
+Normalize a relation to 1NF, 2NF, and 3NF, explaining the anomaly each step removes.
+Denormalize deliberately to speed up a hot read path, and predict what it costs on writes and storage.
+Measure the trade-off: query latency, write cost, and database size — before and after.
+Decide, and defend, where a schema should sit on the normalization spectrum for a given workload.
+
+
 ## Overview
 
 In this module, we explored how database normalization improves data consistency and reduces redundancy. We started with a flat maintenance dataset, identified its problems, and then transformed it into a normalized database structure. We also compared different approaches to storing and querying data for reporting purposes.

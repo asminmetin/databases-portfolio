@@ -1,4 +1,14 @@
- # Module 06b – Polyglot Persistence and Database Decisions
+# Module 06b – Polyglot Persistence and Database Decisions
+
+## Learning Goals
+
+By the end of this module, you can:
+
+Store semi-structured data (JSON) in SQLite and query it with json_extract/json_each and an expression index.
+Implement and evaluate a key-value access pattern against SQLite.
+Explain ACID vs. BASE and the CAP theorem in terms of the systems you actually ran.
+Choose an engine per workload and defend the choice with a measurement.
+Say what changes — and what gets harder — when the same data lives on a server.
 
 ## Overview
 

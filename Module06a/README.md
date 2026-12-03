@@ -1,5 +1,17 @@
 # Module 06a – Analytical Databases: DuckDB and Parquet
 
+## Learning Goals
+
+This module gives you the opportunity to explore analytical (columnar) engines and achieve competency in moving a workload to the right engine.
+
+By the end of this module, you can:
+
+Move a table out of SQLite into Parquet reproducibly, from a script.
+Run the same aggregate in SQLite and DuckDB and report the difference honestly (interleaved runs, median).
+Read EXPLAIN ANALYZE and name the operator and row count that dominate.
+State, with a number, where DuckDB is the wrong engine.
+Recommend what moves to the analytical copy and how that copy stays fresh.
+
 ## Overview
 
 In this module, we explored the differences between SQLite and DuckDB. We prepared a larger dataset, converted it into Parquet, compared query performance, and investigated when each database is more useful. We also tested compression methods and used our results to make a recommendation for Kortmann Kunststofftechnik GmbH.
